@@ -82,3 +82,38 @@ def get_product(product_id: int):
         status_code=404,
         detail="Product not found"
     )
+# Update an existing product
+@app.put("/api/products/{product_id}")
+def update_product(product_id: int, updated_product: Product):
+    for index, product in enumerate(products):
+        if product["id"] == product_id:
+            products[index] = {
+                "id": product_id,
+                **updated_product.model_dump()
+            }
+            return {
+                "message": "Product updated successfully",
+                "product": products[index]
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Product not found"
+    )
+
+
+# Delete a product
+@app.delete("/api/products/{product_id}")
+def delete_product(product_id: int):
+    for index, product in enumerate(products):
+        if product["id"] == product_id:
+            deleted_product = products.pop(index)
+            return {
+                "message": "Product deleted successfully",
+                "product": deleted_product
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Product not found"
+    )
