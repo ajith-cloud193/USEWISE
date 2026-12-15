@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 const products = [
@@ -9,16 +9,45 @@ const products = [
 ];
 
 function App() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
   const [mode, setMode] = useState("All");
   const [search, setSearch] = useState("");
   const [saved, setSaved] = useState([]);
   const [cart, setCart] = useState([]);
+  useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/products");
 
+      if (!response.ok) {
+        throw new Error("Failed to fetch products");
+      }
+
+      const data = await response.json();
+      setProducts(data.products || []);
+    } catch (error) {
+      setApiError("Unable to connect to USEWISE server.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchProducts();
+}, []);
   const filtered = products.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) &&
     (mode === "All" || mode === p.category)
   );
+if (loading) {
+  return <div className="app">Loading products...</div>;
+}
 
+if (apiError) {
+  return <div className="app">{apiError}</div>;
+}
   return (
     <div className="app">
       <nav className="navbar">
